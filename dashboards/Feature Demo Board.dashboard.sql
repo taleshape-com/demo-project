@@ -29,7 +29,6 @@ SELECT 'Shaper Feature Demo Board'::SECTION;
 
 
 SELECT ('myboard-' || today())::DOWNLOAD_PDF AS "PDF";
-SELECT ('myboard-' || today())::DOWNLOAD_PDF AS "PDF";
 
 SELECT ('mydata-' || today())::DOWNLOAD_CSV AS "CSV";
 SELECT * FROM timestamp_data;
@@ -123,9 +122,9 @@ SELECT 'PIECHART with COLOR'::LABEL;
 SELECT col1::PIECHART AS "My Number", col0::CATEGORY, col2::COLOR
 FROM (
   VALUES
-    ('Bad', 5728, '#f55d5d'),
-    ('Okay', 2854, '#fbd953'),
-    ('Good', 2152, '#48af45'),
+    ('Bad', 5728, '#ee5674'),
+    ('Okay', 2854, '#ffd26a'),
+    ('Good', 2152, '#6cbc87'),
 );
 
 
@@ -142,7 +141,7 @@ SELECT
     75::GAUGE,
     [0,     33,        66,       100]::RANGE,
     ['Bad',        'Okay',    'Good']::LABELS,
-    ['#f55d5d', '#fbd953', '#48af45']::COLORS;
+    ['#ee5674', '#ffd26a', '#6cbc87']::COLORS;
 
 
 SELECT 'Line Charts'::SECTION;
@@ -202,7 +201,7 @@ SELECT
   col0::CATEGORY,
   col1::XAXIS,
   col2::BARCHART,
-  (CASE col0 WHEN 'BBB' THEN '#37b19dff' ELSE '#e7de3eff' END)::COLOR,
+  (CASE col0 WHEN 'BBB' THEN '#ee5674' ELSE '#6cbc87' END)::COLOR,
 FROM category_data;
 
 SELECT 'BARCHART_PERCENT'::LABEL;
@@ -222,16 +221,16 @@ SELECT 'BOXPLOT with COLOR'::LABEL;
 SELECT col0::XAXIS, BOXPLOT(col1), col2::COLOR
 FROM (
   VALUES
-  ('One', 10, '#f55d5d'),
-  ('One', 20, '#f55d5d'),
-  ('One', 30, '#f55d5d'),
-  ('One', 40, '#f55d5d'),
-  ('One', 50, '#f55d5d'),
-  ('Two', 15, '#48af45'),
-  ('Two', 25, '#48af45'),
-  ('Two', 40, '#48af45'),
-  ('Two', 45, '#48af45'),
-  ('Two', 65, '#48af45'),
+  ('One', 10, '#ee5674'),
+  ('One', 20, '#ee5674'),
+  ('One', 30, '#ee5674'),
+  ('One', 40, '#ee5674'),
+  ('One', 50, '#ee5674'),
+  ('Two', 15, '#6cbc87'),
+  ('Two', 25, '#6cbc87'),
+  ('Two', 40, '#6cbc87'),
+  ('Two', 45, '#6cbc87'),
+  ('Two', 65, '#6cbc87'),
 )
 GROUP BY col0, col2 ORDER BY col0;
 

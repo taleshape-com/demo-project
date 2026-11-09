@@ -4,7 +4,7 @@ CREATE TEMP TABLE timestamp_data AS (
   SELECT
     d,
     round(random() * 100) AS n
-  FROM generate_series(DATE '2025-07-01', DATE '2026-05-30', INTERVAL '3' MONTH) dates(d)
+  FROM generate_series(DATE '2024-07-01', DATE '2026-05-30', INTERVAL '3' MONTH) dates(d)
 );
 
 CREATE TEMP VIEW category_data AS (
@@ -25,7 +25,10 @@ CREATE TEMP VIEW category_data AS (
 SELECT 'https://taleshape.com/images/logo-h36.webp'::HEADER_IMAGE;
 
 
-SELECT 'Shaper Feature Demo Board'::SECTION;
+SELECT
+  'Shaper Feature Demo Board'::SECTION,
+  'Interactive showcase of visualizations, tables, metrics, and interactive controls'::SUBTITLE,
+  'Welcome to the Shaper demo board! Hover or click icons for more information. Check the [documentation](https://taleshape.com/shaper/docs) for details.'::TOOLTIP;
 
 
 SELECT ('myboard-' || today())::DOWNLOAD_PDF AS "PDF";
@@ -36,22 +39,31 @@ SELECT * FROM timestamp_data;
 SELECT ('mydata-' || today())::DOWNLOAD_XLSX AS "Excel";
 SELECT * FROM timestamp_data;
 
+SELECT ('mydata-' || today())::DOWNLOAD_JSON AS "JSON";
+SELECT * FROM timestamp_data;
 
-SELECT 'Welcome!' AS 'The SQL is here on Github: https://github.com/taleshape-com/demo-project';
+
+SELECT 'Welcome!' AS 'The SQL is here on [GitHub](https://github.com/taleshape-com/demo-project){target="_blank"}';
 
 
-SELECT 'Single Value'::SECTION;
+SELECT 'Single Value'::SECTION, 'KPI metric cards and formatted summary values'::SUBTITLE;
 
+SELECT
+  'NUMBER'::LABEL,
+  'Raw numeric single value card'::SUBTITLE,
+  'Displays a prominent KPI metric. Learn more in the [Single Value docs](https://docs.taleshape.com/docs/dashboard-sql-reference#single-value).'::TOOLTIP;
 SELECT 123 AS Number;
 
-SELECT 'PERCENT'::LABEL;
+SELECT 'PERCENT'::LABEL, 'Formatted percentage ratio'::SUBTITLE;
 SELECT 0.42::PERCENT;
 
-SELECT 'COMPARE'::LABEL;
+SELECT 'COMPARE'::LABEL, 'Metric card with secondary comparison indicator'::SUBTITLE;
 SELECT
   100,
   75::COMPARE AS Previous;
 
+SELECT 'This card is clickable'::LABEL, 'https://github.com/taleshape-com/shaper'::LINK_NEWTAB;
+SELECT 'github.com/taleshape-com/shaper';
 
 SELECT 'This is a longer description text.
 
@@ -63,7 +75,7 @@ This might be useful to add some description below or next to a graphic.';
 
 SELECT 'Tables'::SECTION;
 
-SELECT 'Table Title'::LABEL;
+SELECT 'Table Title'::LABEL, 'Tabular layout with interval and percentage type casting'::SUBTITLE;
 SELECT
   col0 AS Name,
   col1::PERCENT AS Percent,
@@ -76,7 +88,7 @@ FROM (
   ('Four', 0.4, '4days 3hours'),
 );
 
-SELECT 'Table with Trend'::LABEL;
+SELECT 'Table with Trend'::LABEL, 'Calculates row-over-row percentage change using window functions'::SUBTITLE;
 SELECT
   d AS Date,
   n AS Number,
@@ -84,10 +96,15 @@ SELECT
 FROM timestamp_data
 ORDER BY Date;
 
+SELECT 'Single Row Table'::LABEL, 'Single row layout with multiple columns'::SUBTITLE;
+SELECT col0 AS Date, col1 AS Type, col2 AS Priority, col3 AS Amount
+FROM (VALUES ('2024-01-01'::DATE, 'Buy',  'Medium', 100))
+ORDER BY ALL;
+
 
 SELECT 'Pie and Donut Charts'::SECTION;
 
-SELECT 'DONUTCHART'::LABEL;
+SELECT 'DONUTCHART'::LABEL, 'Category breakdown with aggregate center total'::SUBTITLE;
 SELECT col1::DONUTCHART AS "My Number", col0::CATEGORY
 FROM (
   VALUES
@@ -98,7 +115,7 @@ FROM (
     ('Five', 702),
 );
 
-SELECT 'PIECHART'::LABEL;
+SELECT 'PIECHART'::LABEL, 'Slice distribution with optional additional data column'::SUBTITLE;
 SELECT col1::PIECHART AS "My Number", col0::CATEGORY, col2 AS "Extra Data"
 FROM (
   VALUES
@@ -130,7 +147,7 @@ FROM (
 
 SELECT 'Gauges'::SECTION;
 
-SELECT 'GAUGE'::LABEL;
+SELECT 'GAUGE'::LABEL, 'Metric progress within a specified numeric range'::SUBTITLE;
 SELECT 8::GAUGE, [0, 10]::RANGE;
 
 SELECT 'GAUGE_PERCENT'::LABEL;
@@ -146,7 +163,7 @@ SELECT
 
 SELECT 'Line Charts'::SECTION;
 
-SELECT 'LINECHART with XLINE'::LABEL;
+SELECT 'LINECHART with XLINE'::LABEL, 'Time series with vertical event marker line'::SUBTITLE;
 SELECT '2025-11-28'::DATE::XLINE, 'Black Friday'::LABEL;
 SELECT
   d::XAXIS,
@@ -154,8 +171,8 @@ SELECT
   monthname(d) AS "Month"
 FROM timestamp_data;
 
-SELECT 'LINECHART with YLINE'::LABEL;
-SELECT 65::YLINE, 'Goal'::LABEL;
+SELECT 'LINECHART with YLINE'::LABEL, 'Multi-category line chart with horizontal goal line'::SUBTITLE;
+SELECT 23::YLINE, 'Goal'::LABEL;
 SELECT
   col0::CATEGORY,
   col1::XAXIS,
@@ -175,17 +192,38 @@ FROM (
   ('Three', 0.82),
 );
 
+SELECT 'BAND_UPPER, BAND_LOWER'::LABEL;
+SELECT
+  col0::TIMESTAMP::XAXIS,
+  col1::LINECHART,
+  col2::CATEGORY,
+  col3::BAND_LOWER AS "-1 SD",
+  col4::BAND_UPPER AS "+1 SD",
+FROM (
+  VALUES
+    ('2026-05-24 00:00:00', 10.0, 'Target', 8.5, 11.5),
+    ('2026-05-25 00:00:00', 12.5, 'Target', 11.0, 14.0),
+    ('2026-05-26 00:00:00', 11.0, 'Target', 9.0, 13.0),
+    ('2026-05-27 00:00:00', 15.0, 'Target', 13.5, 16.5),
+    ('2026-05-28 00:00:00', 14.2, 'Target', 12.0, 16.4),
+    ('2026-05-24 00:00:00', 12.0, 'Actual', NULL, NULL),
+    ('2026-05-25 00:00:00', 12.0, 'Actual', NULL, NULL),
+    ('2026-05-26 00:00:00', 12.0, 'Actual', NULL, NULL),
+    ('2026-05-27 00:00:00', 12.0, 'Actual', NULL, NULL),
+    ('2026-05-28 00:00:00', 12.0, 'Actual', NULL, NULL)
+);
+
 
 SELECT 'Bar Charts'::SECTION;
 
-SELECT 'BARCHART_STACKED'::LABEL;
+SELECT 'BARCHART_STACKED'::LABEL, 'Category segments stacked along the x-axis'::SUBTITLE;
 SELECT
   col0::CATEGORY,
   col1::XAXIS,
   col2::BARCHART_STACKED,
 FROM category_data;
 
-SELECT 'BARCHART with YAXIS'::LABEL;
+SELECT 'BARCHART with YAXIS'::LABEL, 'Horizontal bars oriented along the y-axis'::SUBTITLE;
 SELECT
   col0::YAXIS,
   col1::BARCHART,
@@ -215,9 +253,41 @@ FROM (
   ('Three', 0.88),
 );
 
+
+SELECT 'Scatterplots'::SECTION;
+
+SELECT 'SCATTERPLOT'::LABEL, 'Distribution of numeric data points across timestamps'::SUBTITLE;
+SELECT
+ts::XAXIS,
+val::SCATTERPLOT
+FROM (
+  VALUES
+  ('2026-07-09 10:00:00'::TIMESTAMP, 10.5),
+  ('2026-07-09 11:00:00'::TIMESTAMP, 15.2),
+  ('2026-07-09 12:00:00'::TIMESTAMP, 12.0),
+  ('2026-07-09 13:00:00'::TIMESTAMP, 18.9),
+  ('2026-07-09 14:00:00'::TIMESTAMP, 14.3)
+) AS t(ts, val);
+
+SELECT 'SCATTERPLOT with CATEGORY'::LABEL;
+SELECT
+ts::XAXIS,
+val::SCATTERPLOT,
+cat::CATEGORY
+FROM (
+  VALUES
+  ('2026-07-09 10:00:00'::TIMESTAMP, 10.5, 'Group A'),
+  ('2026-07-09 10:15:00'::TIMESTAMP, 15.2, 'Group B'),
+  ('2026-07-09 11:00:00'::TIMESTAMP, 12.0, 'Group A'),
+  ('2026-07-09 11:30:00'::TIMESTAMP, 18.9, 'Group B'),
+  ('2026-07-09 12:00:00'::TIMESTAMP, 14.3, 'Group A'),
+  ('2026-07-09 12:45:00'::TIMESTAMP, 22.1, 'Group B')
+) AS t(ts, val, cat);
+
+
 SELECT 'Boxplots'::SECTION;
 
-SELECT 'BOXPLOT with COLOR'::LABEL;
+SELECT 'BOXPLOT with COLOR'::LABEL, 'Statistical distribution summary with custom color styling'::SUBTITLE;
 SELECT col0::XAXIS, BOXPLOT(col1), col2::COLOR
 FROM (
   VALUES
@@ -251,8 +321,6 @@ FROM (
   ('Two', 65, ''),
 )
 GROUP BY col0, ORDER BY col0;
-
-SELECT ''::PLACEHOLDER;
 
 
 SELECT 'Filters'::SECTION;

@@ -62,8 +62,8 @@ SELECT
   100,
   75::COMPARE AS Previous;
 
-SELECT 'This card is clickable'::LABEL, 'https://github.com/taleshape-com/shaper'::LINK_NEWTAB;
-SELECT 'github.com/taleshape-com/shaper';
+SELECT 'https://github.com/taleshape-com/shaper'::LINK_NEWTAB;
+SELECT 'This card is clickable';
 
 SELECT 'This is a longer description text.
 
@@ -321,6 +321,26 @@ FROM (
   ('Two', 65, ''),
 )
 GROUP BY col0, ORDER BY col0;
+
+
+SELECT 'Tabs'::SECTION, 'Switch between views using TAB and TAB_END'::SUBTITLE;
+
+SELECT 'Chart'::TAB AS demo_tab;
+SELECT
+  col0::CATEGORY,
+  col1::XAXIS,
+  col2::BARCHART,
+FROM category_data;
+
+SELECT 'Table'::TAB AS demo_tab;
+SELECT
+  col0 AS "Category",
+  col1 AS "Period",
+  col2 AS "Value",
+FROM category_data
+ORDER BY ALL;
+
+SELECT ''::TAB_END;
 
 
 SELECT 'Filters'::SECTION;
